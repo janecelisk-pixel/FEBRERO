@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestro 14 de Febrero</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:    #c8324e;
+    --rose-lt: #e8607a;
+    --cream:   #fdf6ee;
+    --ink:     #3a2020;
+    --gold:    #c4974a;
+    --paper:   #fef9f2;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a0a0f;
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+  }
+
+  /* ─── fondo con pétalos ─── */
+  .bg-petals {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0;
+    animation: fallPetal linear infinite;
+  }
+  @keyframes fallPetal {
+    0%   { transform: translateY(-60px) rotate(0deg); opacity: 0.7; }
+    100% { transform: translateY(110vh)  rotate(360deg); opacity: 0; }
+  }
+
+  /* ─── LOGIN ─── */
+  #login {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    color: var(--cream);
+    padding: 20px;
+  }
+  #login h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(28px, 7vw, 48px);
+    color: #e8a0b0;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  #login p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: #b07080;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+  .lock-icon {
+    font-size: 36px;
+    margin-bottom: 20px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.08); }
+  }
+  #login input {
+    display: block;
+    margin: 0 auto 16px;
+    width: min(280px, 85vw);
+    padding: 14px 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    letter-spacing: 4px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(200,50,78,0.45);
+    border-radius: 40px;
+    color: var(--cream);
+    text-align: center;
+    outline: none;
+    transition: border-color .3s, background .3s;
+  }
+  #login input::placeholder { color: #80404a; letter-spacing: 2px; font-size: 14px; }
+  #login input:focus {
+    border-color: var(--rose-lt);
+    background: rgba(255,255,255,0.12);
+  }
+  #login button {
+    width: min(280px, 85vw);
+    padding: 14px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px;
+    background: linear-gradient(135deg, var(--rose) 0%, #8b1a2e 100%);
+    color: #fdf0f3;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 6px 28px rgba(200,50,78,.45);
+  }
+  #login button:hover  { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(200,50,78,.55); }
+  #login button:active { transform: translateY(0); }
+  .error-msg {
+    margin-top: 14px;
+    color: #ff8098;
+    font-style: italic;
+    font-size: 14px;
+    min-height: 20px;
+  }
+
+  /* ─── CARTA WRAPPER ─── */
+  #carta-wrapper {
+    display: none;
+    position: relative;
+    z-index: 10;
+    width: min(480px, 96vw);
+    perspective: 2000px;
+  }
+
+  /* ─── SOBRE / PORTADA ─── */
+  .envelope-scene {
+    position: relative;
+    width: 100%;
+    height: min(320px, 56vw);
+    cursor: pointer;
+    transition: opacity .6s;
+  }
+  .envelope {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    filter: drop-shadow(0 20px 50px rgba(200,50,78,.5));
+  }
+  /* cuerpo */
+  .env-body {
+    position: absolute;
+    inset: 18% 0 0;
+    background: linear-gradient(160deg, #2a0814 0%, #1a0409 100%);
+    border-radius: 4px 4px 12px 12px;
+    overflow: hidden;
+  }
+  .env-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 30px,
+      rgba(200,50,78,.03) 30px, rgba(200,50,78,.03) 31px
+    );
+  }
+  /* solapa */
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 38%;
+    transform-origin: top center;
+    transition: transform 1s cubic-bezier(.4,0,.2,1);
+    z-index: 4;
+  }
+  .env-flap svg {
+    width: 100%; height: 100%;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,.4));
+  }
+  .envelope.open .env-flap { transform: rotateX(-160deg); }
+
+  /* corazón centro */
+  .env-seal {
+    position: absolute;
+    top: 38%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(32px, 8vw, 48px);
+    z-index: 5;
+    animation: heartBeat 1.8s ease-in-out infinite;
+    transition: opacity .5s;
+  }
+  .envelope.open .env-seal { opacity: 0; }
+  @keyframes heartBeat {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    14%      { transform: translate(-50%,-50%) scale(1.15); }
+    28%      { transform: translate(-50%,-50%) scale(1); }
+    42%      { transform: translate(-50%,-50%) scale(1.1); }
+    70%      { transform: translate(-50%,-50%) scale(1); }
+  }
+
+  /* carta dentro del sobre */
+  .letter-peek {
+    position: absolute;
+    bottom: 0; left: 8%; right: 8%;
+    height: 60%;
+    background: var(--paper);
+    border-radius: 6px 6px 0 0;
+    transform: translateY(100%);
+    transition: transform 1.2s cubic-bezier(.22,1,.36,1) .5s;
+    z-index: 3;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.3);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .letter-peek::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgba(196,151,74,.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(196,151,74,.12) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .letter-peek-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 22px;
+    color: var(--rose);
+    position: relative;
+    z-index: 1;
+  }
+  .envelope.open .letter-peek { transform: translateY(0); }
+
+  .env-hint {
+    text-align: center;
+    margin-top: 16px;
+    color: #80404a;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    animation: blink 2.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+  /* ─── CARTA COMPLETA ─── */
+  #carta-full {
+    display: none;
+    position: relative;
+    z-index: 10;
+    width: min(480px, 96vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #c8324e #1a0a0f;
+  }
+  #carta-full::-webkit-scrollbar       { width: 4px; }
+  #carta-full::-webkit-scrollbar-track { background: transparent; }
+  #carta-full::-webkit-scrollbar-thumb { background: var(--rose); border-radius: 4px; }
+
+  .letter-page {
+    background: var(--paper);
+    border-radius: 3px;
+    padding: clamp(28px, 7vw, 52px) clamp(28px, 7vw, 48px);
+    position: relative;
+    box-shadow:
+      0 2px 0 rgba(196,151,74,.2),
+      0 4px 0 #f5edd8,
+      0 6px 0 rgba(196,151,74,.15),
+      0 8px 0 #ede4cc,
+      0 24px 60px rgba(0,0,0,.5);
+    animation: revealLetter .8s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes revealLetter {
+    from { opacity:0; transform: translateY(30px) scale(.97); }
+    to   { opacity:1; transform: translateY(0)   scale(1); }
+  }
+
+  /* líneas de papel */
+  .letter-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    background:
+      linear-gradient(rgba(196,151,74,.13) 1px, transparent 1px);
+    background-size: 100% 32px;
+    background-position: 0 70px;
+    pointer-events: none;
+  }
+  /* margen izquierdo */
+  .letter-page::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: clamp(56px, 13vw, 76px);
+    border-left: 1.5px solid rgba(200,50,78,.18);
+    pointer-events: none;
+  }
+
+  /* fecha */
+  .letter-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--gold);
+    text-align: right;
+    margin-bottom: 22px;
+    letter-spacing: .5px;
+    opacity: .8;
+  }
+
+  /* encabezado */
+  .letter-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .letter-header .heart-row {
+    font-size: 22px;
+    letter-spacing: 8px;
+    margin-bottom: 10px;
+    opacity: .7;
+  }
+  .letter-header h2 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(28px, 7vw, 42px);
+    color: var(--rose);
+    line-height: 1.1;
+    font-weight: 700;
+  }
+  .letter-header .sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--gold);
+    margin-top: 4px;
+    opacity: .8;
+  }
+
+  .divider {
+    text-align: center;
+    margin: 20px 0;
+    color: var(--rose);
+    font-size: 14px;
+    letter-spacing: 10px;
+    opacity: .35;
+  }
+
+  /* cuerpo */
+  .letter-body p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 4vw, 18.5px);
+    line-height: 1.85;
+    color: var(--ink);
+    margin-bottom: 18px;
+    text-align: justify;
+    font-weight: 400;
+  }
+  .letter-body p.saludo {
+    font-style: italic;
+    font-size: clamp(17px, 4.2vw, 20px);
+    color: #6a2030;
+    margin-bottom: 24px;
+  }
+  .letter-body p strong {
+    font-style: italic;
+    color: var(--rose);
+    font-weight: 400;
+  }
+
+  /* firma */
+  .letter-footer {
+    margin-top: 30px;
+    text-align: right;
+  }
+  .letter-footer .closing {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: #7a3040;
+    margin-bottom: 8px;
+  }
+  .letter-footer .firma {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(28px, 7vw, 38px);
+    color: var(--rose);
+    line-height: 1.1;
+  }
+  .letter-footer .firma span {
+    display: block;
+    font-size: 20px;
+    margin-top: 4px;
+  }
+
+  /* ornamento final */
+  .letter-ornament {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 24px;
+    letter-spacing: 12px;
+    animation: floatOrn 3s ease-in-out infinite;
+  }
+  @keyframes floatOrn {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+
+  /* ─── TRANSICIÓN ─── */
+  .fade-out { animation: fadeAway .6s forwards; }
+  @keyframes fadeAway { to { opacity:0; transform:scale(.95); } }
+</style>
+</head>
+<body>
+
+<!-- Pétalos de fondo -->
+<div class="bg-petals" id="bgPetals"></div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lock-icon">🔐</div>
+  <h1>14 de Febrero</h1>
+  <p>Ingresa la contraseña para abrir tu carta...</p>
+  <input type="password" id="password" placeholder="Contraseña secreta" autocomplete="off">
+  <button onclick="verificar()">Abrir 💌</button>
+  <div class="error-msg" id="errorMsg"></div>
+</div>
+
+<!-- SOBRE (portada) -->
+<div id="carta-wrapper">
+  <div class="envelope-scene">
+    <div class="envelope" id="sobre">
+      <div class="env-body"></div>
+
+      <div class="env-flap">
+        <svg viewBox="0 0 400 160" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="flapGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#6a0b20"/>
+              <stop offset="100%" stop-color="#2a0410"/>
+            </linearGradient>
+          </defs>
+          <polygon points="0,0 400,0 200,155" fill="url(#flapGrad)"/>
+          <polygon points="0,0 400,0 200,155" fill="none" stroke="rgba(200,80,100,.3)" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="env-seal">💌</div>
+
+      <div class="letter-peek">
+        <span class="letter-peek-text">Para ti... con amor 💕</span>
+      </div>
+    </div>
+  </div>
+  <div class="env-hint" id="envHint">Toca para abrir tu carta ✨</div>
+</div>
+
+<!-- CARTA COMPLETA -->
+<div id="carta-full">
+  <div class="letter-page">
+
+    <div class="letter-date">14 de Febrero · Con todo mi amor</div>
+
+    <div class="letter-header">
+      <div class="heart-row">❤ ❤ ❤</div>
+      <h2>Feliz Día de San Valentín</h2>
+      <div class="sub">Nuestro primer 14 de febrero juntos</div>
+    </div>
+
+    <div class="divider">— ✦ —</div>
+
+    <div class="letter-body">
+      <p class="saludo">Mi amor,</p>
+
+      <p>
+        Este es nuestro primer 14 de febrero juntos y aunque me entristece
+        no poder estar <strong>físicamente a tu lado</strong>, quiero que sepas
+        que te tengo presente en mi corazón en cada momento del día.
+      </p>
+
+      <p>
+        Te extraño demasiado. Pienso en ti en cada salida, en cada instante,
+        incluso cuando me abrazo a mí misma imaginando que <strong>eres tú
+        quien me rodea con tus brazos.</strong>
+      </p>
+
+      <p>
+        Confío en que eres el hombre que esperé durante mucho tiempo.
+        Como novio aún eres un misterio hermoso que quiero seguir descubriendo,
+        conocer más de ti, de tus sueños, de tus miedos y de tu corazón.
+      </p>
+
+      <p>
+        Con lo que ya conozco, puedo imaginar que serás un gran esposo en el
+        futuro… <strong>en nuestro futuro.</strong> Un padre amoroso, un hombre
+        trabajador, fuerte y lleno de valores.
+      </p>
+
+      <p>
+        No quiero adelantarme al mañana, porque nadie sabe lo que traerá
+        el destino, pero sí quiero <strong>disfrutar el hoy contigo</strong>,
+        cada palabra, cada risa, cada sentimiento.
+      </p>
+
+      <p>
+        Confío en que estoy en tu corazón como tú estás en el mío.
+        Eres el amor de mi vida. Sé paciente, trabaja, estudia,
+        lucha por tus sueños. <strong>Eres capaz de lograr todo lo que te propongas.</strong>
+        Veo un futuro brillante en ti.
+      </p>
+
+      <p>
+        Decirte "te amo" no es suficiente para expresar todo lo que siento por ti.
+        Te adoro, te amo, te extraño y <strong>te necesito.</strong>
+      </p>
+    </div>
+
+    <div class="divider">— ✦ —</div>
+
+    <div class="letter-footer">
+      <div class="closing">Con todo mi amor, siempre...</div>
+      <div class="firma">
+        Janeth
+        <span>💋💕</span>
+      </div>
+    </div>
+
+    <div class="letter-ornament">❤ ❤ ❤</div>
+  </div>
+</div>
+
+<script>
+  /* ── Pétalos ── */
+  const emojis = ['❤️','💕','🌹','💋','🌸','💗','✨'];
+  const bp = document.getElementById('bgPetals');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = emojis[i % emojis.length];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.fontSize = (14 + Math.random() * 14) + 'px';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    bp.appendChild(p);
+  }
+
+  /* ── Verificar contraseña ── */
+  function verificar() {
+    const val = document.getElementById('password').value;
+    const err = document.getElementById('errorMsg');
+    if (val === 'PENIBOLAS') {
+      document.getElementById('login').classList.add('fade-out');
+      setTimeout(() => {
+        document.getElementById('login').style.display = 'none';
+        const cw = document.getElementById('carta-wrapper');
+        cw.style.display = 'block';
+        // abrir sobre después de 600ms
+        setTimeout(() => {
+          document.getElementById('sobre').classList.add('open');
+        }, 600);
+      }, 600);
+    } else {
+      err.textContent = 'Contraseña incorrecta 💔 Inténtalo de nuevo...';
+      document.getElementById('password').style.borderColor = '#ff4466';
+      setTimeout(() => {
+        err.textContent = '';
+        document.getElementById('password').style.borderColor = '';
+      }, 2500);
+    }
+  }
+
+  /* ── Click en sobre → carta ── */
+  document.getElementById('carta-wrapper').addEventListener('click', function() {
+    const sobre = document.getElementById('sobre');
+    if (!sobre.classList.contains('open')) {
+      sobre.classList.add('open');
+      return;
+    }
+    // si ya está abierto, mostrar carta
+    this.classList.add('fade-out');
+    setTimeout(() => {
+      this.style.display = 'none';
+      const cf = document.getElementById('carta-full');
+      cf.style.display = 'block';
+    }, 600);
+  });
+
+  /* ── Enter en input ── */
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') verificar();
+  });
+</script>
+</body>
+</html>
